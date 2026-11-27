@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Balance Sheet Studio</title>
+  <meta name="description" content="Double-entry accounting and balance sheets for any business — retail, services, consultancy, manufacturing and more.">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="topbar no-print">
+    <div class="brand">⚖️ <span>Balance Sheet Studio</span></div>
+    <div class="company-bar">
+      <select id="companySelect" aria-label="Business"></select>
+      <button class="btn primary" id="newCompanyBtn">+ New Business</button>
+    </div>
+  </header>
+  <nav class="tabs no-print" id="tabs"></nav>
+  <main id="app"></main>
+
+  <dialog id="modal"><div id="modalBody"></div></dialog>
+  <div id="toast" class="toast"></div>
+
+  <script src="js/accounting.js"></script>
+  <script src="js/templates.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
