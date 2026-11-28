@@ -7,6 +7,14 @@ A web app for proper double-entry books and financial statements for any busines
 - `index.html` को ब्राउज़र में खोलें। इसके लिए किसी server या installation की ज़रूरत नहीं है।
 - या GitHub Pages पर होस्ट करें (Settings → Pages → branch चुनें)।
 
+## ⭐ Final Accounts (Excel style)
+Trading / Profit & Loss Account और Balance Sheet उसी T-format में बनते हैं जैसे Excel में (Particulars | Amount | Particulars | Amount)।
+- हर value सीधे टाइप करें, edit करें, row add/delete करें। Amount में `116640-54606` या `1428+1473+1357` जैसा जोड़ भी लिख सकते हैं।
+- ये चीज़ें अपने आप calculate होती हैं: Net Profit, Capital (Opening + Net Profit − Drawings), हर asset पर rate के हिसाब से Depreciation, WDV और TOTAL। Balance Sheet tally न हो तो difference तुरंत दिखता है।
+- Actual / Estimated / Projected statements बना सकते हैं, rupees या lakhs में। "Next year" बटन दबाने पर closing capital और WDV अगले साल में carry forward हो जाते हैं।
+- **Import Excel:** अपनी पुरानी .xlsx फ़ाइल (T-format) अपलोड करें, सारी values editable बन जाती हैं।
+- **Export Excel / Print-PDF:** heading और signature ("FOR firm / Name / PROP.") साथ आते हैं।
+
 ## Features
 - **8 business templates:** Retail/Shop, Wholesale, Services, Consultancy/Professional, Manufacturing, Restaurant, Freelancer, Generic. हर template के साथ तैयार chart of accounts आता है।
 - **Constitution:** Proprietorship (Capital + Drawings), Partnership/LLP (partner capital accounts), Company (Share Capital + Reserves).
@@ -22,5 +30,8 @@ A web app for proper double-entry books and financial statements for any busines
 ## Tests
 ```
 node tests/engine.test.js
+node tests/finals.test.js
 ```
+
+Excel read/write के लिए [SheetJS](https://sheetjs.com) (Apache-2.0) `vendor/` फ़ोल्डर में रखा है, इसलिए यह offline भी चलता है।
 हर business type, constitution और GST setting के combination पर ये चीज़ें check होती हैं: Trial Balance tally होता है, Balance Sheet balance होती है, और P&L का profit Balance Sheet से मेल खाता है।

@@ -67,7 +67,7 @@
   resetPeriod();
 
   const TABS = [
-    ['dashboard', 'Dashboard'], ['entries', 'Entries / Vouchers'], ['accounts', 'Accounts & Opening'],
+    ['dashboard', 'Dashboard'], ['finals', 'Final Accounts (Excel style)'], ['entries', 'Entries / Vouchers'], ['accounts', 'Accounts & Opening'],
     ['ledger', 'Ledger'], ['tb', 'Trial Balance'], ['pl', 'Profit & Loss'], ['bs', 'Balance Sheet'], ['settings', 'Settings & Stock'],
   ];
 
@@ -210,6 +210,9 @@
       </div>
       <div class="cards">${T.BUSINESS_TYPES.map(b => `<button class="card" data-act="newCompany" data-type="${b.id}">
         <div class="ic">${b.icon}</div><b>${esc(b.name)}</b><small>${esc(b.hi)} — ${esc(b.desc)}</small></button>`).join('')}</div>
+      <div class="panel" style="margin-top:16px;text-align:center"><b>Already have your balance sheet in Excel?</b>
+        <p class="small muted">Upload it (Trading / P&amp;L + Balance Sheet in T-format) — every figure becomes editable here. अपनी Excel बैलेंस शीट अपलोड करें।</p>
+        <label class="btn primary" style="display:inline-flex;flex-direction:row">📥 Import Excel (.xlsx)<input type="file" data-finimport accept=".xlsx,.xls" hidden></label></div>
       <p class="small muted" style="margin-top:16px">🔒 Your data stays in this browser on this device. Use Settings → Backup to save a copy or move it to another computer.</p>`;
   }
 
@@ -560,6 +563,8 @@
   }
 
   // ------------------------------------------------------------ render
+  const VIEWS = { dashboard: viewDashboard, entries: viewEntries, accounts: viewAccounts, ledger: viewLedger, tb: viewTB, pl: viewPL, bs: viewBS, settings: viewSettings };
+  const fieldHooks = [];
   function render() {
     const c = co();
     const sel = $('#companySelect');
@@ -569,9 +574,8 @@
     tabs.style.display = c ? '' : 'none';
     tabs.innerHTML = TABS.map(([id, l]) => `<button class="${ui.tab === id ? 'active' : ''}" data-act="tab" data-tab="${id}">${l}</button>`).join('');
     if (!c) { app.innerHTML = viewWelcome(); return; }
-    const views = { dashboard: viewDashboard, entries: viewEntries, accounts: viewAccounts, ledger: viewLedger, tb: viewTB, pl: viewPL, bs: viewBS, settings: viewSettings };
     ui.lastCsv = null;
-    app.innerHTML = views[ui.tab](c);
+    app.innerHTML = (VIEWS[ui.tab] || VIEWS.dashboard)(c);
     if (ui.tab === 'entries') refreshDraftUI();
   }
 
@@ -591,6 +595,9 @@
             <label class="inline"><input type="checkbox" id="ncGst"> GST registered</label>
             <label class="inline"><input type="checkbox" id="ncSample"> Add sample transactions (to try it out)</label></div>
         </div>
+        <div><div class="small muted" style="margin-bottom:6px">How do you want to work? / कैसे काम करना है?</div>
+          <label class="inline"><input type="radio" name="ncMode" value="finals" checked> <span><b>Final accounts</b> — type figures directly into Trading / P&amp;L and Balance Sheet (like Excel)</span></label>
+          <label class="inline" style="margin-top:6px"><input type="radio" name="ncMode" value="books"> <span><b>Full bookkeeping</b> — record daily entries; statements are generated automatically</span></label></div>
         <div class="row" style="justify-content:flex-end"><button class="btn" data-act="closeModal">Cancel</button><button class="btn primary" data-act="createCompany">Create</button></div>
       </div>`);
     $('#ncTypes').addEventListener('click', e => {
@@ -658,7 +665,8 @@
       const c = T.newCompany({ name, businessType: modal.dataset.type, entityType: $('#ncEntity').value, fyStartMonth: $('#ncFy').value, currency: $('#ncCur').value, gst: $('#ncGst').checked });
       if ($('#ncSample').checked) T.addSampleData(c, todayISO());
       db.companies.push(c); db.activeId = c.id; save(); closeModal();
-      resetPeriod(); ui.draft = null; ui.tab = c.entries.length ? 'dashboard' : 'accounts'; render();
+      const mode = (document.querySelector('input[name="ncMode"]:checked') || {}).value;
+      resetPeriod(); ui.draft = null; ui.tab = mode === 'finals' && !c.entries.length ? 'finals' : c.entries.length ? 'dashboard' : 'accounts'; render();
       toast(c.entries.length ? 'Business created with sample data' : 'Business created — now enter your opening balances');
     },
     sample: () => {
@@ -780,6 +788,7 @@
 
   function onField(e) {
     const t = e.target, c = co();
+    for (const h of fieldHooks) if (h(e)) return;
     if (t.dataset.f && ui.draft) {
       ui.draft[t.dataset.f] = t.type === 'checkbox' ? t.checked : t.value;
       refreshDraftUI();
@@ -818,6 +827,8 @@
   }
   app.addEventListener('input', onField);
   app.addEventListener('change', onField);
+  window.App = { co, save, render, esc, money, curr, ui, actions, VIEWS, fieldHooks, openModal, closeModal, toast, download, todayISO, fmtDate,
+    get db() { return db; } };
   window.addEventListener('storage', ev => { if (ev.key === STORE) { db = load(); render(); } });
 
   render();
